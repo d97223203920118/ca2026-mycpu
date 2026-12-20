@@ -1,0 +1,57 @@
+{
+ "schema": 2,
+ "student": "Q36151419",
+ "email": "d97223203@gmail.com",
+ "head": "9978a080b297d5b2bd8b3c2e0bdac4be6918c683",
+ "base": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "2e18d1bfdb9c3ec416743c74c90d70b77f0cac17d31e4f93c62cf5f1e75e8a45",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 267,
+   "exercise": "5.8",
+   "quote": "  when(vblank_start && swap_pending) {",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "For example, let the input state be `vblank_start=1`, `swap_pending=1`, `front=0`, `swap_count=7`, and `ctrlSwapped=0`. The condition is true, so the result is `front=1`, `swap_count=8`, and `swap_pending=0`. If `ctrlSwapped` is also 1 in that cycle, the later clause sets `swap_pending` back to 1, preserving the request for the next vblank.\n\nThe `vgatest` program, run by `check-vga`, fails if this line is wrong. It requests a swap and checks that buffer 1 is the front buffer and that `SWAPS` equals 1. A wrong line leaves the old buffer displayed, or leaves `swap_pending` set and makes the polling loop hang."
+  },
+  {
+   "file": "software/programs/quiz-arith/routines.S",
+   "line": 18,
+   "exercise": null,
+   "quote": "    add     t2, t1, a0          # 3a",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "The instruction computes 3*a because t1 already contains 2*a. The later instructions use t2 to compute 6*a and 7*a. Without it, one MULTIPLES expansion has one fewer instruction and nominally costs one fewer cycle, but t2 keeps an old value, so the resulting 6*a and 7*a are wrong. On a no-forwarding pipeline, removing it may also remove data-hazard stalls, but it is still not a valid optimization."
+  }
+ ],
+ "answered_at": "2026-12-20T14:25:02+0800"
+}
