@@ -47,3 +47,4 @@ quiz-enc   user     T1
 q1timer    privileged T3
 q3count    privileged T3
 q3late     privileged T3
+q2seq      user     T4
