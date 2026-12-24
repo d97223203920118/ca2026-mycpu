@@ -49,3 +49,4 @@ q3count    privileged T3
 q3late     privileged T3
 q2seq      user     T4
 q3csr      privileged T4
+q3dev      privileged T5
