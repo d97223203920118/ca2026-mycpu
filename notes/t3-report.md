@@ -720,13 +720,107 @@ index ebf18c8..ce31e7f 100644
 
 ## 5. Two exercises explained
 
-### 5.1 Exercise TODO
+### 5.1 Exercise 3.9: a timer interrupt that lands on a division
 
-TODO: waveform screenshot or `+retire-log` excerpt, then a cycle-by-cycle walk-through.
+`q1timer.log` (Q1 run), first interrupt; each line is prefixed with its cycle (a record counts
+1 cycle, `idle N` counts N):
 
-### 5.2 Exercise TODO
+```text
+1524: pc=80000238 inst=00d585b3 next=8000023c rd=11 val=40c9a5aa mem=- csr=- trap=- halt=0 mip=-
+1525: pc=8000023c inst=011787b3 next=80000240 rd=15 val=cc78abde mem=- csr=- trap=- halt=0 mip=-
+1554: idle 29
+1555: pc=80000240 inst=00000000 next=80000044 rd=0 val=00000000 mem=- csr=- trap=80000007:00000000 halt=0 mip=00000080
+1556: pc=80000044 inst=fc010113 next=80000048 rd=2 val=803fffb0 mem=- csr=- trap=- halt=0 mip=00000080
+1557: pc=80000048 inst=00112023 next=8000004c rd=0 val=00000000 mem=w:803fffb0:4:8000003c csr=- trap=- halt=0 mip=00000080
+1558: pc=8000004c inst=00512223 next=80000050 rd=0 val=00000000 mem=w:803fffb4:4:800020b4 csr=- trap=- halt=0 mip=00000080
+1559: pc=80000050 inst=00612423 next=80000054 rd=0 val=00000000 mem=w:803fffb8:4:800020b4 csr=- trap=- halt=0 mip=00000080
+1560: pc=80000054 inst=00712623 next=80000058 rd=0 val=00000000 mem=w:803fffbc:4:00000000 csr=- trap=- halt=0 mip=00000080
+1561: pc=80000058 inst=00a12823 next=8000005c rd=0 val=00000000 mem=w:803fffc0:4:00000bbb csr=- trap=- halt=0 mip=00000080
+1562: pc=8000005c inst=00b12a23 next=80000060 rd=0 val=00000000 mem=w:803fffc4:4:40c9a5aa csr=- trap=- halt=0 mip=00000080
+1563: pc=80000060 inst=00c12c23 next=80000064 rd=0 val=00000000 mem=w:803fffc8:4:0027b68f csr=- trap=- halt=0 mip=00000080
+1564: pc=80000064 inst=00d12e23 next=80000068 rd=0 val=00000000 mem=w:803fffcc:4:0000000a csr=- trap=- halt=0 mip=00000080
+1565: pc=80000068 inst=02e12023 next=8000006c rd=0 val=00000000 mem=w:803fffd0:4:00000023 csr=- trap=- halt=0 mip=00000080
+1566: pc=8000006c inst=02f12223 next=80000070 rd=0 val=00000000 mem=w:803fffd4:4:cc78abde csr=- trap=- halt=0 mip=00000080
+1567: pc=80000070 inst=03012423 next=80000074 rd=0 val=00000000 mem=w:803fffd8:4:41c64e6d csr=- trap=- halt=0 mip=00000080
+1568: pc=80000074 inst=03112623 next=80000078 rd=0 val=00000000 mem=w:803fffdc:4:00003039 csr=- trap=- halt=0 mip=00000080
+1569: pc=80000078 inst=03c12823 next=8000007c rd=0 val=00000000 mem=w:803fffe0:4:00000000 csr=- trap=- halt=0 mip=00000080
+1570: pc=8000007c inst=03d12a23 next=80000080 rd=0 val=00000000 mem=w:803fffe4:4:00000000 csr=- trap=- halt=0 mip=00000080
+1571: pc=80000080 inst=03e12c23 next=80000084 rd=0 val=00000000 mem=w:803fffe8:4:00000000 csr=- trap=- halt=0 mip=00000080
+1572: pc=80000084 inst=03f12e23 next=80000088 rd=0 val=00000000 mem=w:803fffec:4:00000000 csr=- trap=- halt=0 mip=00000080
+1573: pc=80000088 inst=04c000ef next=800000d4 rd=1 val=8000008c mem=- csr=- trap=- halt=0 mip=00000080
+1574: pc=800000d4 inst=34202773 next=800000d8 rd=14 val=80000007 mem=- csr=- trap=- halt=0 mip=00000080
+1575: pc=800000d8 inst=800007b7 next=800000dc rd=15 val=80000000 mem=- csr=- trap=- halt=0 mip=00000080
+1576: pc=800000dc inst=00778793 next=800000e0 rd=15 val=80000007 mem=- csr=- trap=- halt=0 mip=00000080
+1577: pc=800000e0 inst=00f70e63 next=800000fc rd=0 val=00000000 mem=- csr=- trap=- halt=0 mip=00000080
+1578: pc=800000fc inst=8141a703 next=80000100 rd=14 val=00000000 mem=r:800020ac:4:00000000 csr=- trap=- halt=0 mip=00000080
+1579: pc=80000100 inst=00170713 next=80000104 rd=14 val=00000001 mem=- csr=- trap=- halt=0 mip=00000080
+1580: pc=80000104 inst=80e1aa23 next=80000108 rd=0 val=00000000 mem=w:800020ac:4:00000001 csr=- trap=- halt=0 mip=00000080
+1581: pc=80000108 inst=8081a703 next=8000010c rd=14 val=00000001 mem=r:800020a0:4:00000001 csr=- trap=- halt=0 mip=00000080
+1582: pc=8000010c inst=00070863 next=80000110 rd=0 val=00000000 mem=- csr=- trap=- halt=0 mip=00000080
+1583: pc=80000110 inst=80c1a703 next=80000114 rd=14 val=00000000 mem=r:800020a4:4:00000000 csr=- trap=- halt=0 mip=00000080
+1584: pc=80000114 inst=00170713 next=80000118 rd=14 val=00000001 mem=- csr=- trap=- halt=0 mip=00000080
+1585: pc=80000118 inst=80e1a623 next=8000011c rd=0 val=00000000 mem=w:800020a4:4:00000001 csr=- trap=- halt=0 mip=00000080
+1586: pc=8000011c inst=8141a703 next=80000120 rd=14 val=00000001 mem=r:800020ac:4:00000001 csr=- trap=- halt=0 mip=00000080
+1587: pc=80000120 inst=8101a783 next=80000124 rd=15 val=00000006 mem=r:800020a8:4:00000006 csr=- trap=- halt=0 mip=00000080
+1588: pc=80000124 inst=04f77463 next=80000128 rd=0 val=00000000 mem=- csr=- trap=- halt=0 mip=00000080
+1589: pc=80000128 inst=0200c7b7 next=8000012c rd=15 val=0200c000 mem=- csr=- trap=- halt=0 mip=00000080
+1590: pc=8000012c inst=0200c5b7 next=80000130 rd=11 val=0200c000 mem=- csr=- trap=- halt=0 mip=00000080
+1591: pc=80000130 inst=ffc78793 next=80000134 rd=15 val=0200bffc mem=- csr=- trap=- halt=0 mip=00000080
+1592: pc=80000134 inst=ff858593 next=80000138 rd=11 val=0200bff8 mem=- csr=- trap=- halt=0 mip=00000080
+1593: pc=80000138 inst=0007a703 next=8000013c rd=14 val=00000000 mem=r:0200bffc:4:00000000 csr=- trap=- halt=0 mip=00000080
+1594: pc=8000013c inst=0005a603 next=80000140 rd=12 val=00000639 mem=r:0200bff8:4:00000639 csr=- trap=- halt=0 mip=00000080
+1595: pc=80000140 inst=0007a683 next=80000144 rd=13 val=00000000 mem=r:0200bffc:4:00000000 csr=- trap=- halt=0 mip=00000080
+```
 
-TODO: waveform screenshot or `+retire-log` excerpt, then a cycle-by-cycle walk-through.
+Cycle by cycle:
+
+- 1525: the `add` at `8000023c` retires; the next instruction is the `divu` at `80000240`.
+- 1526..1554 (`idle 29`): the `divu` is issued and the divider holds the core. Nothing retires.
+- 1555: `mtime` reaches `mtimecmp`, `mip.MTIP` becomes 1 and the interrupt is taken in this
+  cycle, while the division is still in progress. The record is a trap, not an instruction:
+  `pc=80000240`, `trap=80000007:00000000` (`mcause` = machine timer interrupt, `mtval` = 0),
+  `next=80000044` (`mtvec`, the trap vector). `mepc` is the `divu` itself, which did not retire:
+  the 29 cycles the divider spent on it are lost (they count as the trap's "other" cycle, not as
+  divider cycles).
+- 1556..1572: the trap vector saves the caller-saved registers (`addi sp,sp,-64`, then 16 `sw`).
+- 1573: `jal timer_trap`; 1574: `csrr a4, mcause` reads `80000007`; the handler then counts the
+  tick and reads `mtime` from the CLINT (`0200bff8`) to move `mtimecmp` on.
+- After the handler's `mret`, the `divu` at `80000240` is issued again from the start and takes
+  35 cycles (`idle 34` + its record), as measured for every interrupt in Q1.
+
+### 5.2 Exercise 3.10: a WFI's wait and wake-up
+
+`q2-irq-default.log` (default `irqtrap`), the first WFI:
+
+```text
+28990: pc=800002cc inst=8101a703 next=800002d0 rd=14 val=00000008 mem=r:800020a0:4:00000008 csr=- trap=- halt=0 mip=-
+28991: pc=800002d0 inst=0ee7f663 next=800002d4 rd=0 val=00000000 mem=- csr=- trap=- halt=0 mip=-
+28992: pc=800002d4 inst=00800693 next=800002d8 rd=13 val=00000008 mem=- csr=- trap=- halt=0 mip=-
+30477: idle 1485
+30478: pc=800002d8 inst=10500073 next=800002dc rd=0 val=00000000 mem=- csr=- trap=- halt=0 mip=-
+30479: pc=800002dc inst=3006a073 next=800002e0 rd=0 val=00000000 mem=- csr=300:00001888 trap=- halt=0 mip=00000080
+30480: pc=800002e0 inst=00000000 next=80000044 rd=0 val=00000000 mem=- csr=- trap=80000007:00000000 halt=0 mip=00000080
+30481: pc=80000044 inst=fc010113 next=80000048 rd=2 val=803fffb0 mem=- csr=- trap=- halt=0 mip=00000080
+30482: pc=80000048 inst=00112023 next=8000004c rd=0 val=00000000 mem=w:803fffb0:4:8000027c csr=- trap=- halt=0 mip=00000080
+30483: pc=8000004c inst=00512223 next=80000050 rd=0 val=00000000 mem=w:803fffb4:4:800020ac csr=- trap=- halt=0 mip=00000080
+30484: pc=80000050 inst=00612423 next=80000054 rd=0 val=00000000 mem=w:803fffb8:4:803fffd4 csr=- trap=- halt=0 mip=00000080
+30485: pc=80000054 inst=00712623 next=80000058 rd=0 val=00000000 mem=w:803fffbc:4:00000000 csr=- trap=- halt=0 mip=00000080
+30486: pc=80000058 inst=00a12823 next=8000005c rd=0 val=00000000 mem=w:803fffc0:4:00000009 csr=- trap=- halt=0 mip=00000080
+```
+
+Cycle by cycle:
+
+- 28990..28992: `while (ticks < limit)` reads `ticks`, and `li a3, 8` prepares the `MIE` bit.
+  `MIE` is clear here.
+- 28993..30477 (`idle 1485`): the `wfi` at `800002d8` waits for an interrupt. Nothing retires.
+- 30478: `mtime` reaches `mtimecmp`, the timer interrupt is pending and enabled in `mie`, so the
+  `wfi` wakes up and retires, although `mstatus.MIE` is 0: the interrupt is not taken yet.
+- 30479: `csrs mstatus, a3` sets `MIE` (`csr=300:00001888`); the record shows
+  `mip=00000080` (`MTIP` pending).
+- 30480: with `MIE` set and `MTIP` pending, the interrupt is taken before the next instruction
+  (`csrc mstatus` at `800002e0`): trap record `pc=800002e0`, `trap=80000007:00000000`,
+  `next=80000044`. `mepc` = `800002e0`.
+- 30481: the trap vector starts (`addi sp,sp,-64`).
 
 ## 6. Questions
 
@@ -768,17 +862,38 @@ Result: `cycles=143706 instret=37550`.
 
 Three interrupts:
 
-TODO: paste the retire-log excerpt of the first three interrupts (command in the reply).
+Retire-log excerpt of the first three interrupts (`prev` = the line before the trap record;
+each record is prefixed with its cycle):
 
-| Interrupt | Cycle when `mtime` reached `mtimecmp` | Trap record (cycle) | Instruction it preceded | Divider cycles lost | Cycles of the `divu` after `mret` |
+```text
+prev: idle 29
+1555: pc=80000240 inst=00000000 next=80000044 rd=0 val=00000000 mem=- csr=- trap=80000007:00000000 halt=0 mip=00000080
+1556: pc=80000044 inst=fc010113 next=80000048 rd=2 val=803fffb0 mem=- csr=- trap=- halt=0 mip=00000080
+--
+prev: idle 30
+3094: pc=80000240 inst=00000000 next=80000044 rd=0 val=00000000 mem=- csr=- trap=80000007:00000000 halt=0 mip=00000080
+3095: pc=80000044 inst=fc010113 next=80000048 rd=2 val=803fffb0 mem=- csr=- trap=- halt=0 mip=00000080
+--
+prev: idle 30
+4633: pc=80000240 inst=00000000 next=80000044 rd=0 val=00000000 mem=- csr=- trap=80000007:00000000 halt=0 mip=00000080
+4634: pc=80000044 inst=fc010113 next=80000048 rd=2 val=803fffb0 mem=- csr=- trap=- halt=0 mip=00000080
+--
+```
+
+| Interrupt | Cycle when `mtime` reached `mtimecmp` (= trap cycle) | Trap record (cycle) | Instruction it preceded | Divider cycles lost | Cycles of the `divu` after `mret` |
 |---:|---:|---:|---|---:|---:|
-| 1 | TODO | 1555 | `80000240: divu a2,a5,a4` | 29 | 35 |
-| 2 | TODO | 3094 | `80000240: divu a2,a5,a4` | 30 | 35 |
-| 3 | TODO | 4633 | `80000240: divu a2,a5,a4` | 30 | 35 |
+| 1 | 1555 | 1555 | `80000240: divu a2,a5,a4` | 29 | 35 |
+| 2 | 3094 | 3094 | `80000240: divu a2,a5,a4` | 30 | 35 |
+| 3 | 4633 | 4633 | `80000240: divu a2,a5,a4` | 30 | 35 |
 
 All six interrupts in the checksum land on the `divu` at `0x80000240` (traps in cycles 1555, 3094,
 4633, 6172, 7711, 9250, 1539 apart): 29 divider cycles lost for the first, 30 for each of the
 other five. After each `mret` the `divu` takes 35 cycles (34 idle + retire).
+
+The interrupt is taken in the first cycle in which `mtime >= mtimecmp`, so the cycle in which
+`mtime` reached `mtimecmp` is the cycle of the trap record. Each trap record has
+`pc=80000240` (the `divu`, which becomes `mepc`), `trap=80000007:00000000` and
+`next=80000044`.
 
 `cycles - instret` over the whole run:
 
@@ -856,7 +971,13 @@ make cosim-programs TICK_DIVISOR=21
 `irqtrap`:
 
 ```text
-TODO: paste the full output of the irqtrap run with TICK_DIVISOR=21
+/home/used97223203/ca2026-mycpu/build/t3-tick21/Vsim +elf=../build/sw/mycpu/rv32im_zicsr/irqtrap.elf +max-cycles=500000000 +stamp='id=Q36151419 email=d97223203@gmail.com head=c2679e2b6715 nonce=459d8d2b3f66 pred=T3.Q2@99a43f1810'
+checksum: 88080046
+ticks: 6
+wfi: 2 more ticks, woken at least twice
+mie: 00000000, mip.MTIP: 1, bad causes: 0
+perf: 0 of 8 ticks landed in the checksum
+cycles=256122 instret=192178
 ```
 
 Measured `cycles=256122 instret=192178`, `perf: 0 of 8 ticks landed in the checksum`. Ticks at
@@ -866,13 +987,29 @@ Measured 256122 = predicted 256122.
 `perf`:
 
 ```text
-TODO: paste the output of the perf run with TICK_DIVISOR=21
+work: 50cc2483
+perf: mcycle 3552
+perf: minstret 1410
+perf: event 1 (divider busy) 2142
+perf: event 2 (taken branch or jump) 128
+perf: event 3 (trap taken) 0
+perf: event 4 (load-use stall) 0
+perf: event 5 (flush bubble) 0
+perf: event 6 (I-side wait) 0
+perf: event 7 (D-side wait) 0
+perf: event 8 (other) 0
+partition: mcycle - minstret equals the sum of events 1, 4, 5, 6, 7, 8
+traps in the loop: 0
+taken branches counted: yes
+cycles=17028 instret=12846
 ```
 
 `make cosim-programs TICK_DIVISOR=21`:
 
 ```text
-TODO: paste the irqtrap and perf lines
+  RUN      irqtrap (+retire-log)
+[info] PASS perf: 12846 records in 17028 cycles (4182 without a record) agree with the golden model, exit 0
+[info] PASS irqtrap: 192186 records in 256122 cycles (63936 without a record) agree with the golden model, exit 0
 ```
 
 The change of `irqtrap`'s cycle count, from the number of ticks and the two WFI waits:
@@ -886,9 +1023,30 @@ The change of `irqtrap`'s cycle count, from the number of ticks and the two WFI 
   2's retirement takes about 63405 cycles instead of 3439, about +59966.
 - `35528 + 160628 + 59966 = 256122`.
 
-TODO: which lines of the two outputs change, which do not, and why.
+Lines that change and lines that do not:
 
-TODO: why `make cosim-programs TICK_DIVISOR=21` still agrees with the golden model.
+| Program | Line | `TICK_DIVISOR=1` | `TICK_DIVISOR=21` |
+|---|---|---|---|
+| `irqtrap` | `checksum`, `ticks`, `wfi`, `mie` | same | same |
+| `irqtrap` | `perf: ... ticks landed in the checksum` | 6 of 8 | 0 of 8 |
+| `irqtrap` | `cycles`, `instret` | 35528, 31550 | 256122, 192178 |
+| `perf` | every line | same | same |
+
+- `irqtrap` prints what the handler counted (6 ticks, then 2 more in WFI, the MTIP check), not
+  when the ticks came, so these lines do not depend on the tick rate. Only the `perf:` line
+  depends on timing: with 21 cycles per tick the first tick comes after the checksum is done, so
+  none lands in it.
+- `cycles` grows because the program waits for 8 ticks that are 21 times longer; `instret`
+  grows too, because the waiting for the first 6 ticks is the busy loop
+  `while (ticks < TICKS)`, which retires instructions (only the 2 WFI waits retire nothing).
+- `perf` uses no timer interrupt and its counters count clock cycles, not `mtime` ticks, so
+  its output is identical.
+
+`make cosim-programs TICK_DIVISOR=21` still agrees: the golden model does not run a timer of
+its own. It takes `irqtrap`'s timer interrupts from the `mip` of the core's records (T3
+README), so it takes each interrupt at the same record as the core, whatever the tick rate.
+`192186 records = 192178 instructions + 8 traps`, and the `63936` cycles without a record are
+the divisions and the two WFI waits.
 
 ### Q3. Counters around your own code
 
@@ -930,7 +1088,21 @@ make sim ELF=../build/sw/mycpu/rv32im_zicsr/q3count.elf
 ```
 
 ```text
-TODO: paste the full output of the q3count run
+work: 5b89b9aa
+perf: mcycle 5821
+perf: minstret 2557
+perf: event 1 (divider busy) 3264
+perf: event 2 (taken branch or jump) 143
+perf: event 3 (trap taken) 0
+perf: event 4 (load-use stall) 0
+perf: event 5 (flush bubble) 0
+perf: event 6 (I-side wait) 0
+perf: event 7 (D-side wait) 0
+perf: event 8 (other) 0
+partition: mcycle - minstret equals the sum of events 1, 4, 5, 6, 7, 8
+traps in the loop: 0
+taken branches counted: yes
+cycles=19425 instret=14121
 ```
 
 | Counter | Value |
@@ -951,8 +1123,38 @@ Partition identity: `mcycle - minstret = 5821 - 2557 = 3264 = event 1 + 4 + 5 + 
 
 The final `csrw mcountinhibit` moved one instruction later (after the read of `mcycle`):
 
+Program `software/programs/q3late/main.c` (line `q3late privileged T3` in the MANIFEST), the
+same as `q3count` except the end of the measurement:
+
+```c
+__asm__ volatile(ZICSR_ON
+                 "csrr %0, mcycle\n\tcsrw mcountinhibit, %1" ZICSR_OFF
+                 : "=&r"(c[0])
+                 : "r"(INHIBIT_ALL));
+c[1] = CSRR(minstret);
+```
+
 ```text
-TODO: the command and the full output of the late-freeze run
+make -C ../software q3late ARCH=rv32im_zicsr
+make sim ELF=../build/sw/mycpu/rv32im_zicsr/q3late.elf
+```
+
+```text
+work: 5b89b9aa
+perf: mcycle 5820
+perf: minstret 2558
+perf: event 1 (divider busy) 3264
+perf: event 2 (taken branch or jump) 143
+perf: event 3 (trap taken) 0
+perf: event 4 (load-use stall) 0
+perf: event 5 (flush bubble) 0
+perf: event 6 (I-side wait) 0
+perf: event 7 (D-side wait) 0
+perf: event 8 (other) 0
+partition: mcycle - minstret differs from the sum of events 1, 4, 5, 6, 7, 8
+traps in the loop: 0
+taken branches counted: yes
+cycles=19531 instret=14227
 ```
 
 | Counter | Normal | Freeze one instruction later |
@@ -963,4 +1165,15 @@ TODO: the command and the full output of the late-freeze run
 
 The partition then differs (`5820 - 2558 = 3262` vs `3264`).
 
-TODO: what each counter does with that instruction.
+What each counter does with the instruction that is now before the freeze (the `csrr mcycle`):
+
+- `mcycle`: the `csrr` reads it in its own cycle, before that cycle and the cycle of the
+  following `csrw mcountinhibit` are counted, so it reads 1 less than the frozen value of the
+  normal run (5820 vs 5821).
+- `minstret`: it is read after the freeze, and the `csrr mcycle` retired while it was still
+  counting, so it counts one more instruction (2558 vs 2557).
+- events 1..8: the `csrr` retires in one cycle with no stall, no branch and no trap, so no event
+  counts it; they are unchanged.
+
+So `mcycle - minstret = 5820 - 2558 = 3262`, 2 less than the partition sum 3264: the identity
+holds only when every counter covers the same cycles, which the late freeze breaks.
